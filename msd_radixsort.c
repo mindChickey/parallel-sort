@@ -12,26 +12,29 @@ void rec(thread_info* info, unsigned elemNum, unsigned bit_pos){
 
 void radix_sort_msd(thread_info* info, unsigned bit_pos){
   unsigned indices[BUCKET_COUNT];
+  unsigned bounds[BUCKET_COUNT];
   countBit(info, bit_pos - BUCKET_BITS);
   pthread_barrier_wait(&context.barrier);
   getIndices(info->index, indices);
+  if(bit_pos > BUCKET_BITS) {
+    getIndices(context.threadNum, bounds);
+  }
   moveValues(info, bit_pos - BUCKET_BITS, indices);
 
   pthread_barrier_wait(&context.barrier);
 
   if(bit_pos > BUCKET_BITS) {
     thread_info info1 = *info;
-    getIndices(context.threadNum, indices);
 
     info1.arr = info->brr;
     info1.brr = info->arr;
-    rec(&info1, indices[0], bit_pos);
+    rec(&info1, bounds[0], bit_pos);
 
     for(unsigned k = 1; k < BUCKET_COUNT; k++){
-      unsigned elemNum1 = indices[k] - indices[k-1];
+      unsigned elemNum1 = bounds[k] - bounds[k-1];
       if(elemNum1 > 0) {
-        info1.arr = info->brr + indices[k-1];
-        info1.brr = info->arr + indices[k-1];
+        info1.arr = info->brr + bounds[k-1];
+        info1.brr = info->arr + bounds[k-1];
         rec(&info1, elemNum1, bit_pos);
       }
     }

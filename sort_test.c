@@ -15,11 +15,13 @@ void* merge_radix_sort_thread(void* arg){
   return NULL;
 }
 
-int main0(){
-  long Arr[8];
+int main(){
+  long Arr[8] = {0x17, 0x16, 0x9, 0x21, 0x3, 0x1, 0x2, 0x8};
   long Brr[8];
-  long* order = radix_sort1(Arr, Brr, 8, 2, merge_radix_sort_thread);
+  // long* order = radix_sort1(Arr, Brr, 8, 2, merge_radix_sort_thread);
+  long* order = msd_radix_sort(Arr, Brr, 8, 2);
   print_larray(order, 8);
+  printf("result: %s\n", array_is_sorted(order, 8) ? "succ" : "fail");
   return 0;
 }
 
@@ -33,7 +35,7 @@ void test1(long* Arr, long* Brr, unsigned elemNum, unsigned threadNum){
   printf("result: %s\n", ok ? "succ" : "fail");
 }
 
-int main(int argc, char *argv[]) {
+int main0(int argc, char *argv[]) {
   if (argc < 3) {
     fprintf(stderr, "Usage: %s <elemNum> <threadNum>\n", argv[0]);
     exit(1);
