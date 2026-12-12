@@ -1,22 +1,7 @@
 
 #include <pthread.h>
 #include <string.h>
-#include "header.h"
 #include "radixsort.h"
-
-#define MSD_CUTOFF 128
-
-static void insertion_sort(T* a, unsigned n){
-  for(unsigned i = 1; i < n; i++){
-    T x = a[i];
-    unsigned j = i;
-    while(j > 0 && a[j-1] > x){
-      a[j] = a[j-1];
-      j--;
-    }
-    a[j] = x;
-  }
-}
 
 /* Sort src[0..len) by bits [0, bit_pos) and leave the result in
  * out[offset..offset+len).  src and scratch are the same region in the two
@@ -29,14 +14,6 @@ static void serial_msd(T* src, T* scratch, T* out, unsigned offset, unsigned len
     }
     return;
   }
-  if(len <= MSD_CUTOFF){
-    insertion_sort(src, len);
-    if(src != out + offset){
-      memcpy(out + offset, src, len * sizeof(T));
-    }
-    return;
-  }
-
   unsigned counts[BUCKET_COUNT] = {0};
   unsigned starts[BUCKET_COUNT];
 
