@@ -47,5 +47,7 @@ T* radix_sort(T* Arr, T* Brr, unsigned elemNum, unsigned threadNum);
 void radix_sort_thread(thread_info* info);
 T* msd_radix_sort(T* Arr, T* Brr, unsigned elemNum, unsigned threadNum);
 void* msd_radix_sort_thread(void* arg);
+T* msd_lsd_radix_sort(T* Arr, T* Brr, unsigned elemNum, unsigned threadNum);
+void* msd_lsd_radix_sort_thread(void* arg);
 
 #endif

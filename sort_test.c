@@ -1,6 +1,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "radixsort.h"
 #include "header.h"
 
@@ -27,14 +28,24 @@ int main1(){
 
 typedef long* (*FT)(long* Arr, long* Brr, unsigned elemNum, unsigned threadNum);
 
-void test1(FT f, long* Arr, long* Brr, unsigned elemNum, unsigned threadNum){
-  random_array(Arr, elemNum);
+/* Deterministic input, so every algorithm sorts the same data without needing
+ * a third copy of the array in memory.  glibc random() only returns 31 bits,
+ * so the original random_array test data was 31-bit; match that here. */
+static void fill_input(long* Arr, unsigned elemNum){
+  unsigned long long x = 88172645463325252ULL;
+  for(unsigned i = 0; i < elemNum; i++){
+    x ^= x << 13; x ^= x >> 7; x ^= x << 17;
+    Arr[i] = (long)(x & ((1ULL << 31) - 1));
+  }
+}
+
+void test1(const char* name, FT f, long* Arr, long* Brr, unsigned elemNum, unsigned threadNum){
   unsigned long t0 = getClockTime();
   long* order = f(Arr, Brr, elemNum, threadNum);
   unsigned long t1 = getClockTime();
-  printf("time %lu\n", t1 -t0);
+  printf("%s: time %lu\n", name, t1 -t0);
   unsigned ok = array_is_sorted(order, elemNum);
-  printf("result: %s\n", ok ? "succ" : "fail");
+  printf("%s: result: %s\n", name, ok ? "succ" : "fail");
 }
 
 int main(int argc, char *argv[]) {
@@ -46,8 +57,15 @@ int main(int argc, char *argv[]) {
   unsigned threadNum = atoi(argv[2]);
   long* Arr = malloc(elemNum * sizeof(long));
   long* Brr = malloc(elemNum * sizeof(long));
-  test1(radix_sort, Arr, Brr, elemNum, threadNum);
-  test1(msd_radix_sort, Arr, Brr, elemNum, threadNum);
+  if(elemNum > 0) memset(Brr, 0, elemNum * sizeof(long));
+
+  fill_input(Arr, elemNum);
+  test1("lsd", radix_sort, Arr, Brr, elemNum, threadNum);
+  fill_input(Arr, elemNum);
+  test1("msd", msd_radix_sort, Arr, Brr, elemNum, threadNum);
+  fill_input(Arr, elemNum);
+  test1("msd+lsd", msd_lsd_radix_sort, Arr, Brr, elemNum, threadNum);
+
   free(Arr);
   free(Brr);
   return 0;
